@@ -130,6 +130,7 @@ export default class VideoAnalysisAgent {
             const { frames, ...context } = input;
             let prompt = JSON.stringify({
                 ...context,
+                timingRules: `Use absolute video timestamps. Every segment must start at or after ${input.start}s, end at or before ${input.end}s, and last no more than 12 seconds. Return no segment if none fits.`,
                 frameLayout: this.useContactSheet ? "contact sheet; read left-to-right, top-to-bottom" : "individual images",
                 frames: frames.map((frame, index) => ({ frameNumber: index + 1, timestamp: frame.timestamp })),
             });
@@ -139,11 +140,13 @@ export default class VideoAnalysisAgent {
                     ...(attempt === 0 ? { attachments } : {}),
                 }, 180000);
                 try {
-                    return parseVideoMoments(response?.data?.content ?? "", input.start, input.end);
+                    return parseVideoMoments(response?.data?.content ?? "", input.start, input.end, input.pass === "confirmation");
                 } catch (error) {
                     console.error(`Video ${input.videoId}: invalid AI response`, error);
                     if (attempt === 2) throw error;
-                    prompt = `Correct the previous JSON response: ${error instanceof Error ? error.message : String(error)}`;
+                    prompt = `Correct the previous JSON response: ${error instanceof Error ? error.message : String(error)}. ` +
+                        `Use absolute timestamps between ${input.start} and ${input.end} seconds, with start < end and each segment at most 12 seconds. ` +
+                        `Only include moments supported by the frames; return {"segments":[]} if none fit. Reply with the complete JSON object only.`;
                 }
             }
             throw new Error("Video analysis returned no result");

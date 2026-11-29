@@ -66,3 +66,14 @@ export const userAddedToMemory = async (req : Request , res : Response) => {
         res.send({ error: error.message });
     }
 }
+
+export const saveRoomScript = async (req : Request , res : Response) => {
+    const memoriesService = new Memories();
+    const { script, place, userName, userId } = req.body;
+    try {
+        const result = await memoriesService.saveRoomScript(script, place, userName, userId);
+        res.send(result);
+    } catch (error: any) {
+        res.send({ error: error.message });
+    }
+}

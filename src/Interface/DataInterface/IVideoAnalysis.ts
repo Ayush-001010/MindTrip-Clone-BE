@@ -24,13 +24,27 @@ export interface IVideoMetadata {
     hasAudio: boolean;
 }
 
-export function parseVideoMoments(content: string, start: number, end: number): VideoMoment[] {
+export function parseVideoMoments(
+    content: string,
+    start: number,
+    end: number,
+    clipConfirmationToWindow = false,
+): VideoMoment[] {
     const result = videoMomentsSchema.parse(JSON.parse(content));
-    for (const segment of result.segments) {
-        if (segment.start < start || segment.end > end || segment.start >= segment.end ||
-            segment.end - segment.start > 12) {
-            throw new Error(`Segment must fit within ${start}-${end}s and last at most 12 seconds`);
+    return result.segments.map(segment => {
+        if (segment.start >= segment.end || segment.end - segment.start > 12) {
+            throw new Error(`Segment ${segment.start}-${segment.end}s must have positive duration and last at most 12 seconds`);
         }
-    }
-    return result.segments;
+        if (segment.start < start || segment.end > end) {
+            if (clipConfirmationToWindow && segment.start < end && segment.end > start) {
+                const clipped = { ...segment, start: Math.max(segment.start, start), end: Math.min(segment.end, end) };
+                console.warn("[Video analysis] Clipped confirmation segment to reviewed window:", {
+                    original: [segment.start, segment.end], clipped: [clipped.start, clipped.end],
+                });
+                return clipped;
+            }
+            throw new Error(`Segment ${segment.start}-${segment.end}s must fit within ${start}-${end}s`);
+        }
+        return segment;
+    });
 }

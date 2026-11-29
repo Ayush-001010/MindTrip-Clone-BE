@@ -107,4 +107,8 @@ export default class Memories implements IMemories {
     createReelPipeLine(reelCreationData: IMemoriesReelCreation): Promise<APIResponseInterface<IReelPipelineResult>> {
         return this.agentOpt.createReelPipeLine(reelCreationData);
     }
+
+    saveRoomScript(script: IReelScript , place: string , userName: string , userId: number): Promise<APIResponseInterface<boolean>> {
+        return this.createOpt.saveRoomScript(script, place, userName, userId);
+    }
 }

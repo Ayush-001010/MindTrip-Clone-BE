@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createNewMemory, fetchMemory, inviteUser, fetchParticularMemoryDetails, fetchParticularMemoryDetailsForInvite, userAddedToMemory } from "../Controller/Memories";
+import { createNewMemory, fetchMemory, inviteUser, fetchParticularMemoryDetails, fetchParticularMemoryDetailsForInvite, userAddedToMemory, saveRoomScript } from "../Controller/Memories";
 
 const router = Router();
 
@@ -9,5 +9,6 @@ router.post("/invite", inviteUser);
 router.get("/details", fetchParticularMemoryDetails);
 router.get("/details/invite", fetchParticularMemoryDetailsForInvite);
 router.post("/addToMemory", userAddedToMemory);
+router.post("/saveRoomScript", saveRoomScript);
 
 export default router;

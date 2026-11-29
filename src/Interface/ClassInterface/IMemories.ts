@@ -61,6 +61,7 @@ export interface IMemoriesCreateOpt {
     updateReelAnalysicBatchStatus: (memoryId: number, tagName: string, status: "pending" | "completed" | "failed") => Promise<APIResponseInterface<boolean>>;
     createMemoriesRoom: (memoryId: number, name: string) => Promise<APIResponseInterface<boolean>>;
     saveMediaAnalysisResult: (mediaId: number, analysisResult: object) => Promise<APIResponseInterface<boolean>>;
+    saveRoomScript: (script: IReelScript , place: string , userName: string , userId: number) => Promise<APIResponseInterface<boolean>>;
 }
 
 export interface IMemoriesAgent {
@@ -91,4 +92,5 @@ export default interface IMemories {
     fetchRoomChats: (roomId: number) => Promise<APIResponseInterface<IMemoriesChat[]>>;
     fetchAudioInMemory: (memoryId: number) => Promise<APIResponseInterface<IMemoryVisualMedia[]>>;
     createReelPipeLine: (reelCreationData: IMemoriesReelCreation) => Promise<APIResponseInterface<IReelPipelineResult>>;
+    saveRoomScript: (script: IReelScript , place: string , userName: string , userId: number) => Promise<APIResponseInterface<boolean>>;
 }

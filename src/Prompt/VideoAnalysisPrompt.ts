@@ -11,7 +11,9 @@ mistake the whole sheet for one scene or treat adjacent tiles as simultaneous.
 On the coarse pass, suggest up to five distinct candidate moments for closer
 inspection. Each candidate must last at most 12 seconds.
 On the confirmation pass, keep or shorten only moments supported by the denser
-frames. Return an empty segments array if nothing is useful or supported.
+frames. Each segment must start at or after the supplied window start and end
+at or before the supplied window end. Never use window-relative timestamps.
+Return an empty segments array if nothing is useful or supported.
 Do not treat sparse frames as proof of continuous action, camera stability, or
 precise event boundaries. Describe visible evidence conservatively and do not
 claim an unseen action completed. Even dense-frame review is not full-motion

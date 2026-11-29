@@ -323,4 +323,24 @@ export default class CreateMemories implements IMemoriesCreateOpt {
             return { success: false, data: false };
         }
     };
+
+    saveRoomScript = async (script: IReelScript , place: string , userName: string , userId: number): Promise<APIResponseInterface<boolean>> => {
+        try {
+            const res = await this.dbInstanse.createData("Reel", {
+                script: JSON.stringify(script),
+                placeNames: place,
+                userName: userName,
+                userId: userId
+            });
+
+            if(!res.dataSuccess) {
+                throw new Error("Failed to save room script");
+            }
+
+            return { success: true, data: true };
+        } catch (error) {
+            console.log("Error saving room script:", error);
+            return { success: false, data: false };
+        }
+    };
 }
