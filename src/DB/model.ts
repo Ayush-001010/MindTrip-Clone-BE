@@ -37,6 +37,7 @@ import MemoriesChats from "./Model/MemoriesChats";
 import ReelAnalysicBatch from "./Model/ReelAnalysicBatch";
 import MemoriesRoom from "./Model/MemoriesRoom";
 import BlogWork from "./Model/BlogWork";
+import GlobePersonalization from "./Model/GlobePersonalization";
 
 export interface Models {
   ExploreTrip: typeof ExploreTrip;
@@ -47,6 +48,7 @@ export interface Models {
   User: typeof User;
   UserTripMappingTable: typeof UserTripMappingTable;
   UserInvite: typeof UserInvite;
+  GlobePersonalization: typeof GlobePersonalization;
   TripExpense: typeof TripExpense;
   TripExpenseShare: typeof TripExpenseShare;
   TripSettlement: typeof TripSettlement;
@@ -119,7 +121,8 @@ const models: Models = {
   ReelAnalysicBatch,
   MemoriesRoom,
   Reel,
-  BlogWork
+  BlogWork,
+  GlobePersonalization
 };
 
 User.hasMany(UserTripMappingTable, {

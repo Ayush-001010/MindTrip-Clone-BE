@@ -48,11 +48,11 @@ const BlogActivity = sequelize.define("BlogActivity", {
         allowNull: true
     },
     longitude: {
-        type: DataTypes.FLOAT,
+        type: DataTypes.DOUBLE,
         allowNull: true
     },
     latitude: {
-        type: DataTypes.FLOAT,
+        type: DataTypes.DOUBLE,
         allowNull: true
     }
 });

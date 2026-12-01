@@ -2,6 +2,7 @@ import { col, fn, Op } from "sequelize";
 import models, { Models } from "../../DB/model";
 import IDataBaseService from "../../Interface/ClassInterface/IDataBaseService";
 import { IDatabaseResponse } from "../../Interface/ResponseInterface/IDatabaseResponse";
+import { ISquareCoordinates } from "../BlogGlobeFeedService/BlogGlobeFeedService";
 
 export default class DataBaseService implements IDataBaseService {
   fetchData = async <T>(tableName: keyof Models, limit?: number, skip?: number,where?:any,order?:any,attributes?: any): Promise<IDatabaseResponse<T>> => {
@@ -62,10 +63,7 @@ export default class DataBaseService implements IDataBaseService {
     }
   };
 
-  deleteData = async <T>(
-    tableName: keyof Models,
-    condition?: Partial<T>
-): Promise<IDatabaseResponse<number>> => {
+  deleteData = async <T>( tableName: keyof Models,condition?: Partial<T>): Promise<IDatabaseResponse<number>> => {
     try {
         const response = await models[tableName].destroy({
             where: condition as any
@@ -83,8 +81,9 @@ export default class DataBaseService implements IDataBaseService {
             data: null
         };
     }
-};
-  specialQuery = async<T>(type: "mostLikedLastSevenDays" | "mostLikedLastTwoHours" | "mostDislikedLastSevenDays" | "mostDislikedLastTwoHours" | "fetchReelsByPlaceName", placeName?: string): Promise<IDatabaseResponse<T>> => {
+  };
+
+  specialQuery = async<T>(type: "mostLikedLastSevenDays" | "mostLikedLastTwoHours" | "mostDislikedLastSevenDays" | "mostDislikedLastTwoHours" | "fetchReelsByPlaceName" | "fetchBlogIdAccordingToCoordinates" | "fetchReelIdAccordingToCoordinates" , placeName?: string , coordinates?: ISquareCoordinates): Promise<IDatabaseResponse<T>> => {
     try{
       switch(type){
         case "mostLikedLastSevenDays":
@@ -163,6 +162,42 @@ export default class DataBaseService implements IDataBaseService {
               }
             })
             return { dataSuccess: true, data: reels as unknown as T };
+          case "fetchBlogIdAccordingToCoordinates":
+            if(!coordinates){
+              return { dataSuccess: false, data: null };
+            }
+            const response = await models["BlogActivity"].findAll({
+              where: {
+                latitude: { [Op.between]: [coordinates.southWest.latitude, coordinates.northEast.latitude] },
+                longitude: { [Op.between]: [coordinates.northWest.longitude, coordinates.southEast.longitude] }
+              },
+              attributes: ["blogId"],
+            })
+            return { dataSuccess: true, data: response.map(item => item.dataValues.blogId) as unknown as T };
+          case "fetchReelIdAccordingToCoordinates":
+            if(!coordinates){
+              return { dataSuccess: false, data: null };
+            }
+            const reelResponse = await models["Reel"].findAll();
+            const arr : {userId : number , reelId : number}[] = [];
+            await Promise.all(reelResponse.map((item) => {
+              const longitude = item.dataValues.longitude.split("|");
+              const latitude = item.dataValues.latitude.split("|");
+              let isExist = false;
+              for(let i = 0; i < longitude.length; i++){
+                const lon = parseFloat(longitude[i]);
+                const lat = parseFloat(latitude[i]);
+                if(lon >= coordinates.northWest.longitude && lon <= coordinates.southEast.longitude &&
+                   lat >= coordinates.northWest.latitude && lat <= coordinates.southEast.latitude){
+                  isExist = true;
+                }
+              }
+              if(!isExist){
+                arr.push({ userId: item.dataValues.userId, reelId: item.dataValues.id });
+              }
+
+            }));
+            return { dataSuccess: true, data: arr as unknown as T };
         }
     } catch (error) {
         console.log(`Error executing special query: ${type}`, error);

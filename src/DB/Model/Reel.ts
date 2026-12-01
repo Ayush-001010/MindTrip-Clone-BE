@@ -38,6 +38,14 @@ const Reel = sequelize.define("Reel", {
     userId:{
         type: DataTypes.STRING,
         allowNull: false
+    },
+    longitude:{
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    latitude:{
+        type: DataTypes.STRING,
+        allowNull: false
     }
 });
 

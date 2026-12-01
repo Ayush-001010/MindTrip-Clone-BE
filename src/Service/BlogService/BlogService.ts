@@ -135,12 +135,16 @@ export default class BlogService implements IBlogService {
                 userID: userID,
             });
 
+            const blogId = dbResponseBlog.data.id;
+
+            // Destroy Blog Work
+            await this.dbInstance.deleteData("BlogWork", { blogId: blogId });
+
             if(!dbResponseBlog.dataSuccess){
                 return { success: false, data: "" };
             }
             console.log("DB Response: ", dbResponseBlog);
 
-            const blogId = dbResponseBlog.data.id;
             console.log("Blog ID: ", blogId);
 
             blogData.activities.sort((a, b) => (a.index || 0) - (b.index || 0));

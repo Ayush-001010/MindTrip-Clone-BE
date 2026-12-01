@@ -14,5 +14,5 @@ export interface IReelData {
 
 
 export default interface IReel {
-    fetchReel : (placeName: string) => Promise<APIResponseInterface<IReelData[]>>
+    fetchReel : (placeName: string , reelId ? : number ) => Promise<APIResponseInterface<IReelData[]>>
 }
