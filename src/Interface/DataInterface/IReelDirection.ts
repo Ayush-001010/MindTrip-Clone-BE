@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IReelClip } from "./IReelPlan";
 
 // What the AI director returns: which clips, in which order, and for how many beats each.
 // Code snaps the scenes to the real beat times, so the AI never writes timestamps.
@@ -49,13 +50,9 @@ export interface IReelDirectorInput {
     beatSeconds: number;
     windows: IReelMusicWindow[];
   };
-  clips: {
-    id: string;
-    place: string;
-    kind: "photo" | "video";
-    score: number;
-    storyRoles: string[];
-    description: string;
+  clips: (Pick<IReelClip,
+    "id" | "mediaId" | "place" | "kind" | "score" | "scoreSource" | "momentScore" |
+    "momentTags" | "storyRoles" | "description"> & {
     segmentSeconds?: number;
-  }[];
+  })[];
 }

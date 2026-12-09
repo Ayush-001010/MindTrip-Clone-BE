@@ -330,7 +330,9 @@ export default class CreateMemories implements IMemoriesCreateOpt {
                 script: JSON.stringify(script),
                 placeNames: place,
                 userName: userName,
-                userId: userId
+                userId: userId,
+                longitude:"",
+                latitude:""
             });
 
             if(!res.dataSuccess) {

@@ -16,6 +16,8 @@ import ReadMemories from "../Read/ReadMemories";
 import { beatGrid, buildReelScript, candidateMusicStarts, DEFAULT_TARGET_SECONDS } from "../../ReelPlan/ReelScriptBuilder";
 import { IMusicAnalysis, IReelClip } from "../../../Interface/DataInterface/IReelPlan";
 import { IReelMusicWindow, ReelDirectorResponse } from "../../../Interface/DataInterface/IReelDirection";
+import { videoReelScore } from "../../../Interface/DataInterface/IVideoAnalysis";
+import { momentScoreSchema, momentTagsSchema } from "../../../Interface/DataInterface/IPhotoAnalysis";
 import ReelDirectorAgent from "../../Copilot/Agent/ReelDirectorAgent/ReelDirectorAgent";
 import { downloadMusic, resolveMusicUrl } from "./MusicDownload";
 import { transcribeMusic } from "./MusicTranscript";
@@ -257,6 +259,9 @@ export default class MemoriesAgent implements IMemoriesAgent {
             place,
             url: this.toCdnUrl(media.url),
             score: result.ai.reelScore ?? 0,
+            scoreSource: result.ai.reelScore == null ? "legacy-default" : "photo-ai",
+            momentScore: momentScoreSchema.optional().parse(result.ai.momentScore),
+            momentTags: momentTagsSchema.optional().parse(result.ai.momentTags),
             storyRoles: result.ai.storyRoles ?? [],
             description: result.ai.description ?? "",
             focalPoint: result.ai.focalPoint,
@@ -269,7 +274,10 @@ export default class MemoriesAgent implements IMemoriesAgent {
               kind: "video",
               place,
               url: this.toCdnUrl(media.url),
-              score: 6,
+              score: videoReelScore(segment.reelScore),
+              scoreSource: segment.reelScore === undefined ? "legacy-default" : "video-breakdown",
+              momentScore: momentScoreSchema.optional().parse(segment.scoreBreakdown?.moment),
+              momentTags: momentTagsSchema.optional().parse(segment.momentTags),
               storyRoles: segment.storyRoles ?? [],
               description: segment.description ?? "",
               sourceStart: segment.start,
@@ -415,9 +423,13 @@ export default class MemoriesAgent implements IMemoriesAgent {
             },
             clips: clips.map((clip) => ({
               id: clip.id,
+              mediaId: clip.mediaId,
               place: clip.place,
               kind: clip.kind,
               score: clip.score,
+              scoreSource: clip.scoreSource,
+              momentScore: clip.momentScore,
+              momentTags: clip.momentTags,
               storyRoles: clip.storyRoles,
               description: clip.description,
               segmentSeconds:

@@ -14,6 +14,9 @@ export interface IReelClip {
   place: string;
   url: string;
   score: number;
+  scoreSource?: "photo-ai" | "video-breakdown" | "legacy-default";
+  momentScore?: number;
+  momentTags?: string[];
   storyRoles: string[];
   description: string;
   focalPoint?: { x: number; y: number };
