@@ -109,7 +109,14 @@ export const fetchFinalItinerary = async (req: Request, res: Response) => {
         if (!errors.isEmpty()) {
             return res.status(400).json({ success: false, errors: errors.array() });
         }
-        const {tripID} = req.body;
+        const { tripID } = req.body ?? {};
+
+        if (!tripID) {
+            return res.status(400).send({
+                success: false,
+                error: "MISSING_TRIP_ID"
+            });
+        }
         const tripInstance = new Trip();
         const fetchFinalItineraryResponse = await tripInstance.fetchFinalItinerary(tripID);
         return res.send(fetchFinalItineraryResponse);

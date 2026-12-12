@@ -21,7 +21,7 @@ const TripChat = sequelize.define("TripChat", {
         allowNull : false
     },
     response : {
-        type : DataTypes.TEXT('long'),
+        type : DataTypes.TEXT,
         allowNull : false
     },
     messageDate : {

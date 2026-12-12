@@ -425,32 +425,125 @@ export default class Trip implements ITripInterface {
         };
     };
 
-    fetchTripIDs =  async (userId: string) : Promise<APIResponseInterface<Array<{ "tripID": string; "name": string; }> | null>> => {
-        const dbResponse = await this.dataBaseServiceInstance.fetchData<any>("UserTripMappingTable", undefined , undefined,{
-            userId
-        });
-        if(dbResponse.dataSuccess && dbResponse.data) {
-            const tripIDs = dbResponse.data.map( async (row:any) => {
-                const data = row.dataValues;
-                const tripID = data.tripDetailsId;
-                const dbTripResponse = await this.dataBaseServiceInstance.fetchData<any>("TripID", undefined, undefined, {
-                    id: tripID
-                });
-                const tripName = dbTripResponse.data?.[0]?.tripName;
-                return {
-                    id : dbTripResponse.data?.[0]?.base62,
-                    name: tripName
-                };
-            });
-            return { success: true, data: await Promise.all(tripIDs)};
-        } else {
+
+fetchTripIDs = async (userId: string): Promise<APIResponseInterface<any[] | null>> => {
+    try {
+        const dbResponse = await this.dataBaseServiceInstance.fetchData<any>(
+            "UserTripMappingTable",
+            undefined,
+            undefined,
+            { userId }
+        );
+
+        if (!dbResponse.dataSuccess || !dbResponse.data) {
             return {
                 success: false,
                 error: "FAILED_TO_FETCH_TRIP_IDS",
                 data: null
             };
         }
-    };
+
+        const tripPromises = dbResponse.data.map(async (row: any) => {
+            const tripDetailsId = row.dataValues.tripDetailsId;
+
+            const dbTripResponse = await this.dataBaseServiceInstance.fetchData<any>(
+                "TripID",
+                1,
+                0,
+                { id: tripDetailsId }
+            );
+
+            const trip = dbTripResponse.data?.[0]?.dataValues;
+
+            if (!trip) return null;
+
+            // Fetch the latest trip details.
+            const tripDetailsResponse = await this.dataBaseServiceInstance.fetchData<any>(
+                "TripDetails",
+                1,
+                0,
+                { tripID: trip.tripID },
+                [["id", "DESC"]]
+            );
+
+            const tripDetails = tripDetailsResponse.data?.[0]?.dataValues;
+
+            // Fetch hotel records for this trip.
+            const hotelResponse = await this.dataBaseServiceInstance.fetchData<any>(
+                "TripHotel",
+                undefined,
+                undefined,
+                { base62: trip.base62 }
+            );
+
+            const hotels = hotelResponse.data ?? [];
+
+            const hotelStatus =
+                hotels.length === 0
+                    ? "notSelected"
+                    : hotels.some((hotel: any) => hotel.dataValues?.isBooked === true || hotel.isBooked === true)
+                        ? "booked"
+                        : "notBooked";
+
+            // Fetch flight records for this trip.
+            const flightResponse = await this.dataBaseServiceInstance.fetchData<any>(
+                "TripFlight",
+                undefined,
+                undefined,
+                { base62: trip.base62 }
+            );
+
+            const flights = flightResponse.data ?? [];
+
+            const flightStatus =
+                flights.length === 0
+                    ? "notSelected"
+                    : flights.some((flight: any) => flight.dataValues?.isBooked === true || flight.isBooked === true)
+                        ? "booked"
+                        : "notBooked";
+
+            return {
+                id: trip.base62,
+                name:
+                    tripDetails?.tripName && tripDetails.tripName !== trip.tripID
+                        ? tripDetails.tripName
+                        : "Untitled Adventure",
+                startDate: tripDetails?.startDate || null,
+                endDate: tripDetails?.endDate || null,
+                budget: tripDetails?.budget || null,
+                tripItinerary: tripDetails?.tripItinerary || null,
+                hotelStatus,
+                flightStatus
+            };
+        });
+
+        const trips = await Promise.all(tripPromises);
+
+        // Remove invalid records and duplicate trips.
+        const uniqueTrips = Array.from(
+            new Map(
+                trips
+                    .filter((trip) => trip !== null)
+                    .map((trip: any) => [trip.id, trip])
+            ).values()
+        );
+
+        return {
+            success: true,
+            data: uniqueTrips
+        };
+
+    } catch (error) {
+        console.log("Error fetching trip IDs:", error);
+
+        return {
+            success: false,
+            error: "FAILED_TO_FETCH_TRIP_IDS",
+            data: null
+        };
+    }
+};
+
 
     createFinalItinerary = async (
         base62: string,

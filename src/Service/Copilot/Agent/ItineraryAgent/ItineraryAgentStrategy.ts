@@ -65,7 +65,14 @@ export default class ItineraryAgentStrategy implements IAgentStrategy {
                     userPrompt: prompt
                 })
             }, ItineraryAgentStrategy.SESSION_WAIT_TIMEOUT_MS);
-            return JSON.parse(response?.data?.content || "{}");
+            const rawContent = response?.data?.content || "";
+
+console.log("PLANNING AGENT RAW RESPONSE:");
+console.log(rawContent);
+
+console.log("RESPONSE LENGTH:", rawContent.length);
+
+return JSON.parse(rawContent);
         } finally {
             await session.disconnect();
         }

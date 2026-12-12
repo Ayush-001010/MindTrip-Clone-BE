@@ -31,6 +31,16 @@ const TripDetails = sequelize.define("TripDetails", {
     budget:{
         type: DataTypes.FLOAT,
         allowNull: true
+    },
+    hotelRequired: {
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        defaultValue: null
+    },
+    flightRequired: {
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        defaultValue: null
     }
 });
 
