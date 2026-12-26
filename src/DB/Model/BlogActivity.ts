@@ -54,6 +54,10 @@ const BlogActivity = sequelize.define("BlogActivity", {
     latitude: {
         type: DataTypes.DOUBLE,
         allowNull: true
+    },
+    userId: {
+        type: DataTypes.INTEGER,
+        allowNull: true
     }
 });
 

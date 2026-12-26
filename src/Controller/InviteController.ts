@@ -1,11 +1,7 @@
 import { Request, Response } from "express";
 import Trip from "../Service/Trip/Trip";
 
-export const redirectUserInvite = async (
-    req: Request,
-    res: Response
-) => {
-
+export const redirectUserInvite = async (req: Request,res: Response) => {
     try {
 
         const base62Param = req.params.base62;

@@ -21,4 +21,14 @@ export default class ReelService implements IReel {
         console.log("Fetch reels response:", response);
         return { success : true , data : response.data ? response.data : [] }
     }
+    
+    fetchReelMetadata = async (): Promise<APIResponseInterface<{placeName: string[] , reelId: number , userId: string }[]>> => {
+        const response = await this.dbInstance.fetchData<any>("Reel", undefined, undefined, {});
+        console.log("Fetch reel metadata response:", response);
+        return { success : true , data : response.data ? response.data.map((item:any) => ({
+            placeName: item.placeNames.split("|"),
+            reelId: item.id,
+            userId: item.userId
+        })) : [] }
+    }
 }

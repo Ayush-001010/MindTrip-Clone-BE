@@ -36,4 +36,5 @@ export default interface IBlogService{
     fetchBlogActivityName:(blogId:number) => Promise<APIResponseInterface<string[]>>;
     fetchBlogWorkByUserId : (userId: string) => Promise<APIResponseInterface<IBlogWorkData[]>>;
     createInProgressBlog : (userId:string) => Promise<APIResponseInterface<number>>;
+    fetchBlogsMetadata: () => Promise<APIResponseInterface<{placeName: string , blogId: number , userId: string }[]>>;
 }

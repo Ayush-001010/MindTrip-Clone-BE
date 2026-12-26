@@ -481,4 +481,22 @@ export default class BlogService implements IBlogService {
         }
         return { success: false, data: 0 };
     }
+
+    fetchBlogsMetadata = async () : Promise<APIResponseInterface<{placeName: string , blogId: number , userId: string }[]>> => {
+        try {
+            const dbResponse = await this.dbInstance.fetchData<any[]>("BlogActivity",undefined,undefined,{},[["createdAt", "DESC"]]);
+            if(dbResponse.dataSuccess && dbResponse.data){
+                const metadata = dbResponse.data.map(blog => ({
+                    placeName: blog.placeName || "",
+                    blogId: blog.blogId,
+                    userId: blog.userId || ""
+                }));
+                return { success: true, data: metadata };
+            }
+            return { success: false, data: [] };
+        } catch (error) {
+            console.log("Error fetching blogs metadata: ", error);
+            return { success: false, data: [] };
+        }
+    }
 }

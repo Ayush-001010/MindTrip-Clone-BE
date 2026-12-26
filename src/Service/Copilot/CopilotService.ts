@@ -24,12 +24,7 @@ export default class CopilotService implements ICopilotService {
     const copilotClientInstance = CopilotClientFactory.getInstance();
     await copilotClientInstance.start();
 
-const availableModels = await copilotClientInstance.listModels();
-
-console.log(
-    "Available Model IDs:",
-    availableModels.map(model => model.id)
-);
+    const availableModels = await copilotClientInstance.listModels();
     const session = await copilotClientInstance.createSession({
       sessionId: `route-${Date.now()}`,
       model: HEAVY_MODEL,

@@ -18,12 +18,14 @@ import faviouritesRoutes from "./Routes/FaviouritesRoutes";
 import blogGlobeFeedRoutes from "./Routes/blogGlobeFeed";
 import memoriesRoutes from "./Routes/MemoriesRoutes";
 import reelRoutes from "./Routes/ReelRoutes";
+import itineraryRoutes from "./Routes/ItineraryRoutes";
 
 import passport from "./config/passport";
 import inviteRoutes from "./Routes/InviteRoutes";
 import BlogFeed from "./Service/BlogFeed/BlogFeed";
 import flightRoutes from "./Routes/flightRoutes";
 import socketMemoriesOpt, { MAX_SOCKET_IMAGE_BYTES } from "./Socket/socketMemoriesOpt";
+import socketItineraryOpt from "./Socket/socketItineraryOpt";
 
 
 const app = express();
@@ -52,6 +54,7 @@ export const io = new Server(server, {
 
 initSocket(io);
 socketMemoriesOpt(io.of("/memories"));
+socketItineraryOpt(io.of("/itinerary"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/explore", hotelRoutes);
@@ -67,6 +70,7 @@ app.use("/blog-globe-feed", blogGlobeFeedRoutes);
 app.use("/api/flights", flightRoutes);
 app.use("/memories", memoriesRoutes);
 app.use("/reel", reelRoutes);
+app.use("/itinerary", itineraryRoutes);
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });

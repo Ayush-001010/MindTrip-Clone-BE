@@ -38,6 +38,10 @@ import ReelAnalysicBatch from "./Model/ReelAnalysicBatch";
 import MemoriesRoom from "./Model/MemoriesRoom";
 import BlogWork from "./Model/BlogWork";
 import GlobePersonalization from "./Model/GlobePersonalization";
+import Itinerary from "./Model/Itinerary";
+import ItineraryMembers from "./Model/ItineraryMembers";
+import ItineraryChat from "./Model/ItineraryChat";
+import ItineraryInvitation from "./Model/ItineraryInvitation";
 
 export interface Models {
   ExploreTrip: typeof ExploreTrip;
@@ -80,6 +84,10 @@ export interface Models {
   MemoriesRoom: typeof MemoriesRoom;
   Reel: typeof Reel;
   BlogWork: typeof BlogWork;
+  Itinerary : typeof Itinerary;
+  ItineraryMembers: typeof ItineraryMembers;
+  ItineraryChat: typeof ItineraryChat;
+  ItineraryInvitation: typeof ItineraryInvitation;
 }
 
 const models: Models = {
@@ -101,6 +109,7 @@ const models: Models = {
   TripSettlement,
   Collections,
   FavouritesActivity,
+  ItineraryInvitation,
   FavouritesHotel,
   FavouritesBlog,
   TripHotel,
@@ -122,7 +131,10 @@ const models: Models = {
   MemoriesRoom,
   Reel,
   BlogWork,
-  GlobePersonalization
+  GlobePersonalization,
+  Itinerary,
+  ItineraryMembers,
+  ItineraryChat,
 };
 
 User.hasMany(UserTripMappingTable, {
