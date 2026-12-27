@@ -18,6 +18,7 @@ export interface IItineraryCreateOptService {
 
 export interface IItineraryAgentOptService {
     itineraryAgent : (userMessage : string , history: {id:number , userMessage : string , agentResponse: string}[]) => Promise<APIResponseInterface<string>>;
+    questionAnswerItinerary: (placeName: string, userMessage: string) => Promise<APIResponseInterface<string>>;
 }
 
 
@@ -33,4 +34,5 @@ export default interface IItineraryService {
     isValidInvitationLink: (invitationLink: string) => Promise<APIResponseInterface<number>>;
     addMemberToItinerary: (itineraryId: number, userId: number) => Promise<APIResponseInterface<boolean>>;
     fetchPlacePhotos: (placeName:string) => Promise<APIResponseInterface<string[]>>;
+    questionAnswerItinerary: (placeName: string, userMessage: string) => Promise<APIResponseInterface<string>>;
 }

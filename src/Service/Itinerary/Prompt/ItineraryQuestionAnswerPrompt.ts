@@ -27,6 +27,7 @@ const ItineraryQuestionAnswerPrompt = `
     - If user ask about activities then always provide a list of activities with a brief description of each activity and price range.
     - currency should be in Indian Rupees (INR) for price related questions.
     - If question is not related to travel destinations, activities, or itinerary details, respond with "I'm sorry, I can only answer questions related to travel destinations, activities, and itinerary details."
+    - Maximum character limit for the answer is 200 characters.
 
     Example:
     User Input:

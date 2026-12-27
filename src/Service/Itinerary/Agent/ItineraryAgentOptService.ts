@@ -118,4 +118,9 @@ export default class ItineraryAgentOptService implements IItineraryAgentOptServi
                 return { success: false, data: "Unknown agent response" };
         }
     }
+
+    questionAnswerItinerary = async (placeName: string, userMessage: string): Promise<APIResponseInterface<string>> => {
+        const response = await this.itineraryQuestionAnswerAgent(JSON.stringify({ placeName, userMessage }));
+        return { success: true, data: JSON.parse(response).answer };
+    }
 }

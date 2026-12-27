@@ -61,4 +61,8 @@ export default class ItineraryService implements IItineraryService {
     fetchPlacePhotos = (placeName: string): Promise<APIResponseInterface<string[]>> => {
         return this.readOtp.fetchPlacePhotos(placeName);
     }
+
+    questionAnswerItinerary = (placeName: string, userMessage: string): Promise<APIResponseInterface<string>> => {
+        return this.agentOtp.questionAnswerItinerary(placeName, userMessage);
+    }
 }

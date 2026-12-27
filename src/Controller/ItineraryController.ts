@@ -67,3 +67,14 @@ export const fetchPlacePhotos = async (req: Request, res: Response) => {
     const response = await itineraryService.fetchPlacePhotos(String(placeName));
     return res.send(response);
 }
+
+export const questionAnswerItinerary = async (req: Request, res: Response) => {
+    const { placeName, userMessage } = req.query;
+    if (!placeName || !userMessage) {
+        return res.status(400).send("Place Name and User Message are required");
+    }
+    console.log(`Answering question for place: ${placeName} with message: ${userMessage}`);
+    const itineraryService = new ItineraryService();
+    const response = await itineraryService.questionAnswerItinerary(String(placeName), String(userMessage));
+    return res.send(response);
+}
